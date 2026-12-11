@@ -76,54 +76,71 @@ function startRecording() {
     const line1 = "What is your favorite";
     const line2 = "Ice Cream memory?";
 
-    // Show full prompt with 3-2-1 countdown
-    updateLCD(line1, line2, "GET READY... 3");
+    // Show the question while the voice prompt plays
+    updateLCD(line1, line2, "LISTEN TO PROMPT...");
 
-    setTimeout(() => {
-        updateLCD(line1, line2, "GET READY... 2");
-    }, 1000);
+    const beginCountdown = () => {
+        audio.onended = null;
+        audio.onerror = null;
 
-    setTimeout(() => {
-        updateLCD(line1, line2, "GET READY... 1");
-    }, 2000);
+        updateLCD(line1, line2, "GET READY... 3");
 
-    setTimeout(() => {
-        playVoicemailBeep();
         setTimeout(() => {
-            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-                const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
-                const supportedType = types.find(t => MediaRecorder.isTypeSupported(t));
-                
-                mediaRecorder = new MediaRecorder(stream, { mimeType: supportedType }); 
-                audioChunks = []; 
-                isRecording = true;
+            updateLCD(line1, line2, "GET READY... 2");
+        }, 1000);
 
-                const hashKey = document.getElementById('key-hash');
-                if(hashKey) hashKey.classList.add('recording-active');
+        setTimeout(() => {
+            updateLCD(line1, line2, "GET READY... 1");
+        }, 2000);
 
-                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-                mediaRecorder.onstop = () => {
-                    if(hashKey) hashKey.classList.remove('recording-active');
-                    recordedBlob = new Blob(audioChunks, { type: supportedType }); 
+        setTimeout(() => {
+            playVoicemailBeep();
+            setTimeout(() => {
+                navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                    const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+                    const supportedType = types.find(t => MediaRecorder.isTypeSupported(t));
                     
-                    isReviewing = true;
-                    updateLCD("1:LISTEN #:SEND", "*:DISCARD", "REVIEW MESSAGE");
-                    
-                    // AUDIO ROUTE ENGINE OVERRIDE: Autoplays your fresh instructions based on selected language
-                    setTimeout(() => { 
-                        stateChangeLock = false; 
-                        if (currentLang === 'es') {
-                            playTrack(104); // Plays Spanish Review Prompts
-                        } else {
-                            playTrack(103); // Plays English Review Prompts
-                        }
-                    }, 500);
-                };
-                mediaRecorder.start();
-                updateLCD(line1, line2, "● REC (RED KEY STOPS)");
-            }).catch(() => { updateLCD("MIC ERROR", "CHECK PERMISSIONS", " "); });
-        }, 600);
-    }, 3000);
+                    mediaRecorder = new MediaRecorder(stream, { mimeType: supportedType }); 
+                    audioChunks = []; 
+                    isRecording = true;
+
+                    const hashKey = document.getElementById('key-hash');
+                    if(hashKey) hashKey.classList.add('recording-active');
+
+                    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                    mediaRecorder.onstop = () => {
+                        if(hashKey) hashKey.classList.remove('recording-active');
+                        recordedBlob = new Blob(audioChunks, { type: supportedType }); 
+                        
+                        isReviewing = true;
+                        updateLCD("1:LISTEN #:SEND", "*:DISCARD", "REVIEW MESSAGE");
+                        
+                        // AUDIO ROUTE ENGINE OVERRIDE: Autoplays your fresh instructions based on selected language
+                        setTimeout(() => { 
+                            stateChangeLock = false; 
+                            if (currentLang === 'es') {
+                                playTrack(104); // Plays Spanish Review Prompts
+                            } else {
+                                playTrack(103); // Plays English Review Prompts
+                            }
+                        }, 500);
+                    };
+                    mediaRecorder.start();
+                    updateLCD(line1, line2, "● REC (RED KEY STOPS)");
+                }).catch(() => { updateLCD("MIC ERROR", "CHECK PERMISSIONS", " "); });
+            }, 600);
+        }, 3000);
+    };
+
+    // Play the voice prompt, then start the countdown as soon as it finishes
+    audio.pause();
+    audio.currentTime = 0;
+    audio.src = "ice_cream_memory.mp3";
+    audio.onended = beginCountdown;
+    audio.onerror = beginCountdown;
+    audio.play().catch(() => {
+        beginCountdown();
+    });
 }
 
 function uploadToDrive(blob) {
