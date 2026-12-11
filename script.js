@@ -73,7 +73,20 @@ function triggerRecoil(type = 'heavy') {
 }
 
 function startRecording() {
-    updateLCD("VOICEMAIL SYSTEM", "WAIT FOR BEEP...", " ");
+    const line1 = "What is your favorite";
+    const line2 = "Ice Cream memory?";
+
+    // Show full prompt with 3-2-1 countdown
+    updateLCD(line1, line2, "GET READY... 3");
+
+    setTimeout(() => {
+        updateLCD(line1, line2, "GET READY... 2");
+    }, 1000);
+
+    setTimeout(() => {
+        updateLCD(line1, line2, "GET READY... 1");
+    }, 2000);
+
     setTimeout(() => {
         playVoicemailBeep();
         setTimeout(() => {
@@ -107,10 +120,10 @@ function startRecording() {
                     }, 500);
                 };
                 mediaRecorder.start();
-                updateLCD("What is your favorite Ice Cream memory?", "RED KEY TO STOP", "● RECORDING");
+                updateLCD(line1, line2, "● REC (RED KEY STOPS)");
             }).catch(() => { updateLCD("MIC ERROR", "CHECK PERMISSIONS", " "); });
         }, 600);
-    }, 1000);
+    }, 3000);
 }
 
 function uploadToDrive(blob) {
