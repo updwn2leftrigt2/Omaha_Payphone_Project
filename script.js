@@ -154,7 +154,8 @@ function startRecording() {
 }
 
 function uploadToDrive(blob) {
-    updateLCD("UPLOADING...", "PLEASE WAIT", "SENDING...");
+    const es = (currentLang === 'es');
+    updateLCD(es ? "SUBIENDO..." : "UPLOADING...", es ? "ESPERE POR FAVOR" : "PLEASE WAIT", es ? "ENVIANDO..." : "SENDING...");
     const reader = new FileReader(); reader.readAsDataURL(blob);
     reader.onloadend = () => {
         fetch(GOOGLE_SCRIPT_URL, { 
@@ -163,7 +164,7 @@ function uploadToDrive(blob) {
             body: "data=" + encodeURIComponent(reader.result) 
         })
         .then(() => { 
-            updateLCD("MESSAGE SENT", "THANK YOU", "COMPLETE"); 
+            updateLCD(es ? "MENSAJE ENVIADO" : "MESSAGE SENT", es ? "GRACIAS" : "THANK YOU", es ? "COMPLETO" : "COMPLETE"); 
             setTimeout(() => { if(isOffHook) playTrack(0); }, 2000); 
         });
     };
@@ -253,7 +254,11 @@ function refreshDisplay() {
     const lang = ui[currentLang];
     if (!isLanguageSelected) updateLCD("1: ENGLISH", "2: ESPANOL", "SELECT LANGUAGE");
     else if (isDirectoryOpen) showDirectoryEntry();
-    else if (isReviewing) updateLCD("1:LISTEN #:SEND", "*:DISCARD", "REVIEW MESSAGE");
+   else if (isReviewing) {
+    const es = (currentLang === 'es');
+    updateLCD(es ? "1:OIR #:ENVIAR" : "1:LISTEN #:SEND", es ? "*:BORRAR" : "*:DISCARD", es ? "REVISAR MENSAJE" : "REVIEW MESSAGE");
+}
+
     else if ((currentTrackNum === 0 || currentTrackNum > 100) && inputString === "") updateLCD(lang.d, lang.r, lang.dual);
     else if (currentTrackNum > 0 && currentTrackNum < 100 && inputString === "") { 
         const t = directory[currentTrackNum];
@@ -298,7 +303,9 @@ function press(key) {
             audio.src = URL.createObjectURL(recordedBlob); 
             audio.load(); 
             audio.play().catch(() => {}); 
-            updateLCD("1:LISTEN #:SEND", "*:DISCARD", "● PLAYING..."); 
+            const es = (currentLang === 'es');
+updateLCD(es ? "1:OIR #:ENVIAR" : "1:LISTEN #:SEND", es ? "*:BORRAR" : "*:DISCARD", es ? "● REPRODUCIENDO..." : "● PLAYING...");
+ 
         }
         else if (key === '#') { isReviewing = false; uploadToDrive(recordedBlob); }
         else if (key === '*') { isReviewing = false; recordedBlob = null; playTrack(0); }
