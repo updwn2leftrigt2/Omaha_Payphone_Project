@@ -73,24 +73,30 @@ function triggerRecoil(type = 'heavy') {
 }
 
 function startRecording() {
-    const line1 = "What is your favorite";
-    const line2 = "Ice Cream memory?";
+    const isSpanish = (currentLang === 'es');
+
+    const line1 = isSpanish ? "¿Cuál es tu recuerdo" : "What is your favorite";
+    const line2 = isSpanish ? "favorito de helado?" : "Ice Cream memory?";
+    const listenLabel = isSpanish ? "ESCUCHA EL MENSAJE..." : "LISTEN TO PROMPT...";
+    const readyLabel = isSpanish ? "PREPÁRATE..." : "GET READY...";
+    const recLabel = isSpanish ? "● GRABANDO (ROJO=PARAR)" : "● REC (RED KEY STOPS)";
+    const promptFile = isSpanish ? "ice_cream_memory_es.mp3" : "ice_cream_memory.mp3";
 
     // Show the question while the voice prompt plays
-    updateLCD(line1, line2, "LISTEN TO PROMPT...");
+    updateLCD(line1, line2, listenLabel);
 
     const beginCountdown = () => {
         audio.onended = null;
         audio.onerror = null;
 
-        updateLCD(line1, line2, "GET READY... 3");
+        updateLCD(line1, line2, `${readyLabel} 3`);
 
         setTimeout(() => {
-            updateLCD(line1, line2, "GET READY... 2");
+            updateLCD(line1, line2, `${readyLabel} 2`);
         }, 1000);
 
         setTimeout(() => {
-            updateLCD(line1, line2, "GET READY... 1");
+            updateLCD(line1, line2, `${readyLabel} 1`);
         }, 2000);
 
         setTimeout(() => {
@@ -113,7 +119,11 @@ function startRecording() {
                         recordedBlob = new Blob(audioChunks, { type: supportedType }); 
                         
                         isReviewing = true;
-                        updateLCD("1:LISTEN #:SEND", "*:DISCARD", "REVIEW MESSAGE");
+                        updateLCD(
+                            isSpanish ? "1:OIR #:ENVIAR" : "1:LISTEN #:SEND",
+                            isSpanish ? "*:BORRAR" : "*:DISCARD",
+                            isSpanish ? "REVISAR MENSAJE" : "REVIEW MESSAGE"
+                        );
                         
                         // AUDIO ROUTE ENGINE OVERRIDE: Autoplays your fresh instructions based on selected language
                         setTimeout(() => { 
@@ -126,7 +136,7 @@ function startRecording() {
                         }, 500);
                     };
                     mediaRecorder.start();
-                    updateLCD(line1, line2, "● REC (RED KEY STOPS)");
+                    updateLCD(line1, line2, recLabel);
                 }).catch(() => { updateLCD("MIC ERROR", "CHECK PERMISSIONS", " "); });
             }, 600);
         }, 3000);
@@ -135,7 +145,7 @@ function startRecording() {
     // Play the voice prompt, then start the countdown as soon as it finishes
     audio.pause();
     audio.currentTime = 0;
-    audio.src = "ice_cream_memory.mp3";
+    audio.src = promptFile;
     audio.onended = beginCountdown;
     audio.onerror = beginCountdown;
     audio.play().catch(() => {
