@@ -1,5 +1,5 @@
 // --- CONFIGURATION ---
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylSiBR4aZnANjlSDJLneav5rXZJlFzofnaRSUwhY-oA84bvwzZPUR24CREMqXJXUAOaw/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzAf49O1bXDf6c9zndiY9oXoshDOAMU8UbdzKUiLyheoGeTgWW66xBJZIgpbeOWJNwV/exec";
 
 const audio = new Audio();
 const clickAudio = new Audio();
@@ -107,7 +107,7 @@ function startRecording() {
                     }, 500);
                 };
                 mediaRecorder.start();
-                updateLCD("How do you envision Omaha in the next 5 years?", "RED KEY TO STOP", "● RECORDING");
+                updateLCD("What is your favorite Ice Cream memory?", "RED KEY TO STOP", "● RECORDING");
             }).catch(() => { updateLCD("MIC ERROR", "CHECK PERMISSIONS", " "); });
         }, 600);
     }, 1000);
